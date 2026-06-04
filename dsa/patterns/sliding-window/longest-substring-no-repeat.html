@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Longest Substring Without Repeating Characters — Sliding Window</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #07071a;
+      --surface: #0f0f2d;
+      --surface2: #141438;
+      --border: rgba(255,255,255,0.07);
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --cyan: #22d3ee;
+      --green: #34d399;
+      --yellow: #fbbf24;
+      --red: #f87171;
+      --purple: #a78bfa;
+      --orange: #fb923c;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(34,211,238,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34,211,238,0.025) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none; z-index: 0;
+    }
+
+    .container { max-width: 960px; margin: 0 auto; padding: 0 24px 100px; position: relative; z-index: 1; }
+
+    /* ── Nav ── */
+    nav { padding: 20px 0; border-bottom: 1px solid var(--border); display: flex; gap: 8px; font-size: 0.85rem; color: var(--muted); align-items: center; }
+    nav a { color: var(--muted); text-decoration: none; transition: color 0.2s; }
+    nav a:hover { color: var(--cyan); }
+    nav .current { color: var(--text); font-weight: 500; }
+
+    /* ── Problem Header ── */
+    .problem-header { padding: 52px 0 40px; }
+
+    .meta-row { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+
+    .lc-num { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--muted); background: var(--surface); border: 1px solid var(--border); padding: 4px 10px; border-radius: 6px; }
+
+    .badge { font-size: 11px; font-weight: 600; padding: 4px 12px; border-radius: 100px; font-family: 'JetBrains Mono', monospace; }
+    .badge.medium { background: rgba(251,191,36,0.12); color: var(--yellow); border: 1px solid rgba(251,191,36,0.25); }
+    .badge.pattern { background: rgba(34,211,238,0.1); color: var(--cyan); border: 1px solid rgba(34,211,238,0.2); }
+
+    .problem-header h1 { font-size: clamp(1.6rem, 4vw, 2.6rem); font-weight: 800; color: #fff; letter-spacing: -0.02em; margin-bottom: 16px; }
+
+    .problem-desc { font-size: 0.95rem; color: #a0aec0; line-height: 1.75; max-width: 680px; }
+    .problem-desc code { font-family: 'JetBrains Mono', monospace; background: rgba(255,255,255,0.07); padding: 2px 6px; border-radius: 4px; font-size: 0.85em; color: var(--cyan); }
+
+    /* ── Section labels ── */
+    .section-label {
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--muted);
+      margin: 52px 0 20px; display: flex; align-items: center; gap: 12px;
+    }
+    .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    /* ── Examples ── */
+    .examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+
+    .example-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px;
+    }
+    .example-card .ex-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 12px; }
+    .io-row { display: flex; flex-direction: column; gap: 8px; }
+    .io-line { display: flex; gap: 10px; align-items: baseline; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; }
+    .io-line .key { color: var(--muted); min-width: 70px; }
+    .io-line .val { color: #fff; }
+    .io-line .val.highlight { color: var(--cyan); font-weight: 600; }
+    .explanation { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 0.82rem; color: var(--muted); line-height: 1.55; }
+    .explanation span { color: var(--green); }
+
+    /* ══════════════════════════════════════
+       VISUALISER
+    ══════════════════════════════════════ */
+    .visualiser {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      margin-top: 4px;
+    }
+
+    .vis-controls {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 32px;
+    }
+
+    .vis-input-label { font-size: 0.8rem; color: var(--muted); font-weight: 500; }
+
+    .vis-input {
+      background: var(--bg); border: 1px solid var(--border);
+      color: #fff; font-family: 'JetBrains Mono', monospace;
+      font-size: 1rem; padding: 8px 14px; border-radius: 10px;
+      outline: none; width: 200px; transition: border-color 0.2s;
+    }
+    .vis-input:focus { border-color: rgba(34,211,238,0.4); }
+
+    .btn {
+      padding: 8px 18px; border-radius: 10px; font-weight: 600; font-size: 0.85rem;
+      cursor: pointer; transition: all 0.2s; border: none; font-family: 'Inter', sans-serif;
+    }
+    .btn-primary { background: rgba(34,211,238,0.15); color: var(--cyan); border: 1px solid rgba(34,211,238,0.3); }
+    .btn-primary:hover { background: rgba(34,211,238,0.25); }
+    .btn-secondary { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+    .btn-secondary:hover { color: var(--text); border-color: rgba(255,255,255,0.15); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Characters display */
+    .chars-row {
+      display: flex; gap: 6px; justify-content: center;
+      margin-bottom: 8px; flex-wrap: wrap;
+    }
+
+    .char-cell {
+      width: 46px; height: 46px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'JetBrains Mono', monospace; font-size: 1.1rem; font-weight: 700;
+      border: 2px solid transparent;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      background: var(--surface2);
+      color: var(--muted);
+    }
+
+    .char-cell.in-window {
+      background: rgba(34,211,238,0.1);
+      border-color: rgba(34,211,238,0.4);
+      color: var(--cyan);
+      box-shadow: 0 0 16px -4px rgba(34,211,238,0.35);
+    }
+
+    .char-cell.left-ptr {
+      border-color: var(--purple) !important;
+      box-shadow: 0 0 20px -4px rgba(167,139,250,0.5) !important;
+    }
+
+    .char-cell.right-ptr {
+      border-color: var(--green) !important;
+      box-shadow: 0 0 20px -4px rgba(52,211,153,0.5) !important;
+    }
+
+    .char-cell.duplicate {
+      background: rgba(248,113,113,0.12) !important;
+      border-color: var(--red) !important;
+      color: var(--red) !important;
+      box-shadow: 0 0 16px -4px rgba(248,113,113,0.4) !important;
+      animation: shake 0.35s ease;
+    }
+
+    .char-cell.best-window {
+      background: rgba(52,211,153,0.1);
+      border-color: rgba(52,211,153,0.3);
+      color: var(--green);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    /* Index labels */
+    .index-row {
+      display: flex; gap: 6px; justify-content: center;
+      margin-bottom: 16px; flex-wrap: wrap;
+    }
+    .index-cell {
+      width: 46px; text-align: center;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; color: var(--muted);
+    }
+
+    /* Pointer labels */
+    .pointer-row {
+      display: flex; gap: 6px; justify-content: center;
+      margin-bottom: 24px; flex-wrap: wrap; min-height: 22px;
+    }
+    .ptr-label {
+      width: 46px; text-align: center;
+      font-size: 0.65rem; font-weight: 700; letter-spacing: 0.05em; font-family: 'JetBrains Mono', monospace;
+      transition: color 0.3s;
+    }
+    .ptr-label.L { color: var(--purple); }
+    .ptr-label.R { color: var(--green); }
+
+    /* State info */
+    .state-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px; margin-top: 8px;
+    }
+
+    .state-card {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px;
+      text-align: center;
+    }
+    .state-card .state-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 8px; }
+    .state-card .state-val { font-size: 1.4rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; color: #fff; }
+    .state-card .state-val.cyan   { color: var(--cyan); }
+    .state-card .state-val.green  { color: var(--green); }
+    .state-card .state-val.purple { color: var(--purple); }
+
+    /* Step log */
+    .step-log {
+      margin-top: 24px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      min-height: 56px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.6;
+      transition: all 0.3s;
+    }
+    .step-log .highlight { color: var(--cyan); font-weight: 600; }
+    .step-log .warn { color: var(--red); font-weight: 600; }
+    .step-log .success { color: var(--green); font-weight: 600; }
+
+    /* ══════════════════════════════════════
+       PATTERN STRATEGY
+    ══════════════════════════════════════ */
+    .strategy-steps { display: flex; flex-direction: column; gap: 0; }
+
+    .strategy-step {
+      display: flex; gap: 20px; align-items: flex-start;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .strategy-step:last-child { border-bottom: none; }
+
+    .step-num {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: rgba(34,211,238,0.1); border: 1px solid rgba(34,211,238,0.25);
+      color: var(--cyan); font-weight: 700; font-size: 0.85rem;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; font-family: 'JetBrains Mono', monospace;
+    }
+
+    .step-content h4 { font-size: 0.95rem; font-weight: 600; color: #fff; margin-bottom: 6px; }
+    .step-content p  { font-size: 0.87rem; color: var(--muted); line-height: 1.6; }
+    .step-content code { font-family: 'JetBrains Mono', monospace; background: rgba(255,255,255,0.07); padding: 1px 6px; border-radius: 4px; font-size: 0.82em; color: var(--cyan); }
+
+    /* ══════════════════════════════════════
+       CODE BLOCK
+    ══════════════════════════════════════ */
+    .code-tabs { display: flex; gap: 4px; margin-bottom: 0; }
+    .code-tab {
+      padding: 8px 16px; border-radius: 10px 10px 0 0;
+      font-size: 0.8rem; font-weight: 600; cursor: pointer;
+      border: 1px solid var(--border); border-bottom: none;
+      background: var(--surface2); color: var(--muted); transition: all 0.2s;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .code-tab.active { background: #0d1117; color: #fff; border-color: rgba(34,211,238,0.2); }
+
+    .code-block {
+      background: #0d1117; border: 1px solid rgba(34,211,238,0.15);
+      border-radius: 0 16px 16px 16px; padding: 28px;
+      overflow-x: auto; display: none;
+    }
+    .code-block.active { display: block; }
+
+    pre { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; line-height: 1.75; }
+
+    .kw  { color: #ff79c6; }
+    .fn  { color: #50fa7b; }
+    .cls { color: #8be9fd; }
+    .str { color: #f1fa8c; }
+    .num { color: #bd93f9; }
+    .cmt { color: #6272a4; font-style: italic; }
+    .var { color: #f8f8f2; }
+
+    /* ══════════════════════════════════════
+       COMPLEXITY TABLE
+    ══════════════════════════════════════ */
+    .complexity-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .complexity-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 24px;
+    }
+    .complexity-card .c-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 10px; font-weight: 600; }
+    .complexity-card .c-val { font-size: 1.6rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; color: var(--green); margin-bottom: 8px; }
+    .complexity-card .c-desc { font-size: 0.83rem; color: var(--muted); line-height: 1.55; }
+
+    /* ══════════════════════════════════════
+       KEY INSIGHT BOX
+    ══════════════════════════════════════ */
+    .insight-box {
+      background: linear-gradient(135deg, rgba(167,139,250,0.06), rgba(15,15,45,0));
+      border: 1px solid rgba(167,139,250,0.2);
+      border-radius: 16px; padding: 24px 28px; margin-top: 4px;
+    }
+    .insight-box h3 { color: var(--purple); font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 12px; }
+    .insight-box p { color: #a0aec0; font-size: 0.9rem; line-height: 1.7; }
+    .insight-box code { font-family: 'JetBrains Mono', monospace; background: rgba(167,139,250,0.12); padding: 2px 7px; border-radius: 4px; font-size: 0.85em; color: var(--purple); }
+
+    @media (max-width: 600px) {
+      .complexity-grid { grid-template-columns: 1fr; }
+      .char-cell { width: 38px; height: 38px; font-size: 0.95rem; }
+      .index-cell, .ptr-label { width: 38px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Nav -->
+  <nav>
+    <a href="../../../index.html">Home</a>
+    <span>›</span>
+    <a href="../../index.html">DSA</a>
+    <span>›</span>
+    <a href="index.html">Sliding Window</a>
+    <span>›</span>
+    <span class="current">Longest Substring No Repeat</span>
+  </nav>
+
+  <!-- ── Problem Header ── -->
+  <div class="problem-header">
+    <div class="meta-row">
+      <span class="lc-num">LeetCode #3</span>
+      <span class="badge medium">Medium</span>
+      <span class="badge pattern">🪟 Sliding Window</span>
+    </div>
+    <h1>Longest Substring Without<br/>Repeating Characters</h1>
+    <p class="problem-desc">
+      Given a string <code>s</code>, find the length of the <strong>longest substring</strong> without repeating characters.
+      A substring is a contiguous sequence of characters within the string.
+    </p>
+  </div>
+
+  <!-- ── Examples ── -->
+  <div class="section-label">Examples</div>
+  <div class="examples">
+    <div class="example-card">
+      <div class="ex-label">Example 1</div>
+      <div class="io-row">
+        <div class="io-line"><span class="key">Input:</span>   <span class="val">"abcabcbb"</span></div>
+        <div class="io-line"><span class="key">Output:</span>  <span class="val highlight">3</span></div>
+      </div>
+      <div class="explanation">The answer is <span>"abc"</span> — length 3.</div>
+    </div>
+    <div class="example-card">
+      <div class="ex-label">Example 2</div>
+      <div class="io-row">
+        <div class="io-line"><span class="key">Input:</span>   <span class="val">"bbbbb"</span></div>
+        <div class="io-line"><span class="key">Output:</span>  <span class="val highlight">1</span></div>
+      </div>
+      <div class="explanation">The answer is <span>"b"</span> — length 1.</div>
+    </div>
+    <div class="example-card">
+      <div class="ex-label">Example 3</div>
+      <div class="io-row">
+        <div class="io-line"><span class="key">Input:</span>   <span class="val">"pwwkew"</span></div>
+        <div class="io-line"><span class="key">Output:</span>  <span class="val highlight">3</span></div>
+      </div>
+      <div class="explanation">The answer is <span>"wke"</span> — length 3.</div>
+    </div>
+  </div>
+
+  <!-- ── Pattern Strategy ── -->
+  <div class="section-label">Pattern Strategy</div>
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:32px;">
+    <div class="strategy-steps">
+      <div class="strategy-step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h4>Two pointers define the window</h4>
+          <p>Use <code>left</code> and <code>right</code> pointers. Both start at index 0. The window is <code>s[left..right]</code>.</p>
+        </div>
+      </div>
+      <div class="strategy-step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h4>Expand right, track characters in a Set</h4>
+          <p>Move <code>right</code> forward one character at a time. Add <code>s[right]</code> to a <code>Set</code>. The Set tells you instantly whether the window has a duplicate.</p>
+        </div>
+      </div>
+      <div class="strategy-step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h4>Shrink left when a duplicate is found</h4>
+          <p>If <code>s[right]</code> already exists in the Set, keep removing <code>s[left]</code> from the Set and advancing <code>left</code> until the duplicate is gone.</p>
+        </div>
+      </div>
+      <div class="strategy-step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <h4>Update the global maximum</h4>
+          <p>After each expansion: <code>maxLen = max(maxLen, right − left + 1)</code>. The window is always valid at this point.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Interactive Visualiser ── -->
+  <div class="section-label">Interactive Visualiser</div>
+  <div class="visualiser">
+    <div class="vis-controls">
+      <span class="vis-input-label">Input string:</span>
+      <input class="vis-input" id="vis-input" type="text" value="abcabcbb" maxlength="14" spellcheck="false" />
+      <button class="btn btn-primary" id="btn-play">▶ Auto Play</button>
+      <button class="btn btn-secondary" id="btn-step">Step →</button>
+      <button class="btn btn-secondary" id="btn-reset">↺ Reset</button>
+    </div>
+
+    <!-- Characters -->
+    <div class="chars-row" id="chars-row"></div>
+    <!-- Index numbers -->
+    <div class="index-row" id="index-row"></div>
+    <!-- Pointer labels -->
+    <div class="pointer-row" id="pointer-row"></div>
+
+    <!-- State cards -->
+    <div class="state-grid">
+      <div class="state-card">
+        <div class="state-label">Left Pointer (L)</div>
+        <div class="state-val purple" id="state-L">0</div>
+      </div>
+      <div class="state-card">
+        <div class="state-label">Right Pointer (R)</div>
+        <div class="state-val green" id="state-R">0</div>
+      </div>
+      <div class="state-card">
+        <div class="state-label">Window Size</div>
+        <div class="state-val cyan" id="state-win">0</div>
+      </div>
+      <div class="state-card">
+        <div class="state-label">Max Length</div>
+        <div class="state-val" id="state-max" style="color:#fff">0</div>
+      </div>
+    </div>
+
+    <!-- Window contents -->
+    <div class="step-log" id="step-log">
+      Press <strong>Step →</strong> to walk through the algorithm, or <strong>▶ Auto Play</strong> to watch it run.
+    </div>
+  </div>
+
+  <!-- ── Solution Code ── -->
+  <div class="section-label">Solution</div>
+  <div class="code-tabs">
+    <div class="code-tab active" onclick="switchTab('python', this)">Python</div>
+    <div class="code-tab" onclick="switchTab('java', this)">Java</div>
+    <div class="code-tab" onclick="switchTab('js', this)">JavaScript</div>
+  </div>
+
+  <div class="code-block active" id="tab-python">
+<pre><span class="kw">class</span> <span class="cls">Solution</span>:
+    <span class="kw">def</span> <span class="fn">lengthOfLongestSubstring</span>(<span class="var">self</span>, <span class="var">s</span>: <span class="cls">str</span>) -&gt; <span class="cls">int</span>:
+        <span class="var">char_set</span> <span class="kw">=</span> <span class="cls">set</span>()
+        <span class="var">left</span> <span class="kw">=</span> <span class="num">0</span>
+        <span class="var">max_len</span> <span class="kw">=</span> <span class="num">0</span>
+
+        <span class="kw">for</span> <span class="var">right</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="fn">len</span>(<span class="var">s</span>)):
+            <span class="cmt"># Shrink window until no duplicate</span>
+            <span class="kw">while</span> <span class="var">s</span>[<span class="var">right</span>] <span class="kw">in</span> <span class="var">char_set</span>:
+                <span class="var">char_set</span>.<span class="fn">remove</span>(<span class="var">s</span>[<span class="var">left</span>])
+                <span class="var">left</span> <span class="kw">+=</span> <span class="num">1</span>
+
+            <span class="var">char_set</span>.<span class="fn">add</span>(<span class="var">s</span>[<span class="var">right</span>])
+            <span class="var">max_len</span> <span class="kw">=</span> <span class="fn">max</span>(<span class="var">max_len</span>, <span class="var">right</span> <span class="kw">-</span> <span class="var">left</span> <span class="kw">+</span> <span class="num">1</span>)
+
+        <span class="kw">return</span> <span class="var">max_len</span>
+</pre>
+  </div>
+
+  <div class="code-block" id="tab-java">
+<pre><span class="kw">class</span> <span class="cls">Solution</span> {
+    <span class="kw">public int</span> <span class="fn">lengthOfLongestSubstring</span>(<span class="cls">String</span> <span class="var">s</span>) {
+        <span class="cls">Set</span>&lt;<span class="cls">Character</span>&gt; <span class="var">charSet</span> <span class="kw">=</span> <span class="kw">new</span> <span class="cls">HashSet</span>&lt;&gt;();
+        <span class="kw">int</span> <span class="var">left</span> <span class="kw">=</span> <span class="num">0</span>, <span class="var">maxLen</span> <span class="kw">=</span> <span class="num">0</span>;
+
+        <span class="kw">for</span> (<span class="kw">int</span> <span class="var">right</span> <span class="kw">=</span> <span class="num">0</span>; <span class="var">right</span> <span class="kw">&lt;</span> <span class="var">s</span>.<span class="fn">length</span>(); <span class="var">right</span>++) {
+            <span class="cmt">// Shrink until duplicate is removed</span>
+            <span class="kw">while</span> (<span class="var">charSet</span>.<span class="fn">contains</span>(<span class="var">s</span>.<span class="fn">charAt</span>(<span class="var">right</span>))) {
+                <span class="var">charSet</span>.<span class="fn">remove</span>(<span class="var">s</span>.<span class="fn">charAt</span>(<span class="var">left</span>));
+                <span class="var">left</span>++;
+            }
+            <span class="var">charSet</span>.<span class="fn">add</span>(<span class="var">s</span>.<span class="fn">charAt</span>(<span class="var">right</span>));
+            <span class="var">maxLen</span> <span class="kw">=</span> <span class="cls">Math</span>.<span class="fn">max</span>(<span class="var">maxLen</span>, <span class="var">right</span> <span class="kw">-</span> <span class="var">left</span> <span class="kw">+</span> <span class="num">1</span>);
+        }
+        <span class="kw">return</span> <span class="var">maxLen</span>;
+    }
+}</pre>
+  </div>
+
+  <div class="code-block" id="tab-js">
+<pre><span class="kw">var</span> <span class="fn">lengthOfLongestSubstring</span> <span class="kw">=</span> <span class="kw">function</span>(<span class="var">s</span>) {
+    <span class="kw">const</span> <span class="var">charSet</span> <span class="kw">=</span> <span class="kw">new</span> <span class="cls">Set</span>();
+    <span class="kw">let</span> <span class="var">left</span> <span class="kw">=</span> <span class="num">0</span>, <span class="var">maxLen</span> <span class="kw">=</span> <span class="num">0</span>;
+
+    <span class="kw">for</span> (<span class="kw">let</span> <span class="var">right</span> <span class="kw">=</span> <span class="num">0</span>; <span class="var">right</span> <span class="kw">&lt;</span> <span class="var">s</span>.<span class="var">length</span>; <span class="var">right</span>++) {
+        <span class="cmt">// Shrink until no duplicate</span>
+        <span class="kw">while</span> (<span class="var">charSet</span>.<span class="fn">has</span>(<span class="var">s</span>[<span class="var">right</span>])) {
+            <span class="var">charSet</span>.<span class="fn">delete</span>(<span class="var">s</span>[<span class="var">left</span>]);
+            <span class="var">left</span>++;
+        }
+        <span class="var">charSet</span>.<span class="fn">add</span>(<span class="var">s</span>[<span class="var">right</span>]);
+        <span class="var">maxLen</span> <span class="kw">=</span> <span class="cls">Math</span>.<span class="fn">max</span>(<span class="var">maxLen</span>, <span class="var">right</span> <span class="kw">-</span> <span class="var">left</span> <span class="kw">+</span> <span class="num">1</span>);
+    }
+    <span class="kw">return</span> <span class="var">maxLen</span>;
+};</pre>
+  </div>
+
+  <!-- ── Complexity ── -->
+  <div class="section-label">Complexity Analysis</div>
+  <div class="complexity-grid">
+    <div class="complexity-card">
+      <div class="c-label">Time Complexity</div>
+      <div class="c-val">O(n)</div>
+      <div class="c-desc">Each character is visited at most twice — once by <code>right</code> expanding, once by <code>left</code> shrinking. The inner <code>while</code> loop does not make this O(n²).</div>
+    </div>
+    <div class="complexity-card">
+      <div class="c-label">Space Complexity</div>
+      <div class="c-val">O(min(n,m))</div>
+      <div class="c-desc">The Set holds at most <code>min(n, charset_size)</code> characters. For ASCII that's O(1) — at most 128 distinct characters.</div>
+    </div>
+  </div>
+
+  <!-- ── Key Insight ── -->
+  <div class="section-label">Key Insight</div>
+  <div class="insight-box">
+    <h3>💡 Why is this O(n) and not O(n²)?</h3>
+    <p>
+      It looks like the nested <code>while</code> inside the <code>for</code> loop should be O(n²), but it's not.
+      The <code>left</code> pointer only ever moves <strong>forward</strong> — it never resets.
+      Across the entire algorithm, <code>left</code> advances at most <code>n</code> times total,
+      regardless of how many times the inner loop fires. So both pointers together make at most <code>2n</code> moves — O(n).
+      This is the canonical amortised analysis for all sliding window problems.
+    </p>
+  </div>
+
+</div>
+
+<script>
+  /* ── Tab switching ── */
+  function switchTab(lang, el) {
+    document.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.code-block').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('tab-' + lang).classList.add('active');
+  }
+
+  /* ══════════════════════════════════════
+     VISUALISER ENGINE
+  ══════════════════════════════════════ */
+  let steps = [];
+  let stepIndex = 0;
+  let playTimer = null;
+
+  function buildSteps(s) {
+    const result = [];
+    const charSet = new Set();
+    let left = 0;
+    let maxLen = 0;
+    let bestL = 0, bestR = -1;
+
+    for (let right = 0; right < s.length; right++) {
+      // Check for duplicate
+      if (charSet.has(s[right])) {
+        result.push({
+          type: 'duplicate',
+          left, right, charSet: new Set(charSet), maxLen, bestL, bestR,
+          msg: `<span class="warn">Duplicate '${s[right]}' found!</span> Shrinking window from left…`
+        });
+
+        while (charSet.has(s[right])) {
+          charSet.delete(s[left]);
+          left++;
+          result.push({
+            type: 'shrink',
+            left, right, charSet: new Set(charSet), maxLen, bestL, bestR,
+            msg: `Removed <span class="highlight">'${s[left-1]}'</span> from Set. Left pointer moved to index <span class="highlight">${left}</span>.`
+          });
+        }
+      }
+
+      charSet.add(s[right]);
+      const winSize = right - left + 1;
+      if (winSize > maxLen) {
+        maxLen = winSize;
+        bestL = left; bestR = right;
+      }
+
+      result.push({
+        type: 'expand',
+        left, right, charSet: new Set(charSet), maxLen, bestL, bestR,
+        msg: `Added <span class="highlight">'${s[right]}'</span> → window = <span class="highlight">"${s.slice(left, right+1)}"</span>, size = <span class="highlight">${winSize}</span>, max = <span class="success">${maxLen}</span>`
+      });
+    }
+
+    // Final state
+    result.push({
+      type: 'done',
+      left, right: s.length - 1, charSet: new Set(charSet), maxLen, bestL, bestR,
+      msg: `<span class="success">Done!</span> Longest substring without repeating characters has length <span class="success">${maxLen}</span>. Best window: <span class="highlight">"${s.slice(bestL, bestR+1)}"</span>`
+    });
+
+    return result;
+  }
+
+  function renderStep(s, step) {
+    const charsRow   = document.getElementById('chars-row');
+    const indexRow   = document.getElementById('index-row');
+    const ptrRow     = document.getElementById('pointer-row');
+
+    charsRow.innerHTML = '';
+    indexRow.innerHTML = '';
+    ptrRow.innerHTML   = '';
+
+    for (let i = 0; i < s.length; i++) {
+      // char cell
+      const cell = document.createElement('div');
+      cell.className = 'char-cell';
+
+      if (step.type === 'done') {
+        if (i >= step.bestL && i <= step.bestR) cell.classList.add('best-window');
+      } else if (step.type === 'duplicate' && i === step.right) {
+        cell.classList.add('in-window', 'duplicate');
+      } else {
+        if (i >= step.left && i <= step.right) cell.classList.add('in-window');
+        if (i === step.left)  cell.classList.add('left-ptr');
+        if (i === step.right) cell.classList.add('right-ptr');
+      }
+
+      cell.textContent = s[i];
+      charsRow.appendChild(cell);
+
+      // index
+      const idxCell = document.createElement('div');
+      idxCell.className = 'index-cell';
+      idxCell.textContent = i;
+      indexRow.appendChild(idxCell);
+
+      // pointer label
+      const ptrCell = document.createElement('div');
+      ptrCell.className = 'ptr-label';
+      const labels = [];
+      if (i === step.left)  labels.push('<span class="L">L</span>');
+      if (i === step.right) labels.push('<span class="R">R</span>');
+      ptrCell.innerHTML = labels.join('');
+      ptrRow.appendChild(ptrCell);
+    }
+
+    document.getElementById('state-L').textContent   = step.left;
+    document.getElementById('state-R').textContent   = step.right;
+    document.getElementById('state-win').textContent = Math.max(0, step.right - step.left + 1);
+    document.getElementById('state-max').textContent = step.maxLen;
+    document.getElementById('step-log').innerHTML     = step.msg;
+  }
+
+  function init() {
+    const s = document.getElementById('vis-input').value || 'abcabcbb';
+    steps = buildSteps(s);
+    stepIndex = 0;
+
+    // render initial blank state (before step 0)
+    const charsRow = document.getElementById('chars-row');
+    const indexRow = document.getElementById('index-row');
+    const ptrRow   = document.getElementById('pointer-row');
+
+    charsRow.innerHTML = '';
+    indexRow.innerHTML = '';
+    ptrRow.innerHTML   = '';
+
+    for (let i = 0; i < s.length; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'char-cell';
+      cell.textContent = s[i];
+      charsRow.appendChild(cell);
+
+      const idxCell = document.createElement('div');
+      idxCell.className = 'index-cell';
+      idxCell.textContent = i;
+      indexRow.appendChild(idxCell);
+
+      const ptrCell = document.createElement('div');
+      ptrCell.className = 'ptr-label';
+      ptrRow.appendChild(ptrCell);
+    }
+
+    document.getElementById('state-L').textContent = '0';
+    document.getElementById('state-R').textContent = '–';
+    document.getElementById('state-win').textContent = '0';
+    document.getElementById('state-max').textContent = '0';
+    document.getElementById('step-log').innerHTML = 'Press <strong>Step →</strong> to walk through, or <strong>▶ Auto Play</strong> to watch.';
+
+    document.getElementById('btn-step').disabled = false;
+    document.getElementById('btn-play').disabled = false;
+  }
+
+  function doStep() {
+    if (stepIndex >= steps.length) {
+      stopPlay();
+      return;
+    }
+    const s = document.getElementById('vis-input').value || 'abcabcbb';
+    renderStep(s, steps[stepIndex]);
+    stepIndex++;
+
+    if (stepIndex >= steps.length) {
+      stopPlay();
+      document.getElementById('btn-step').disabled = true;
+    }
+  }
+
+  function stopPlay() {
+    if (playTimer) { clearInterval(playTimer); playTimer = null; }
+    document.getElementById('btn-play').textContent = '▶ Auto Play';
+  }
+
+  function togglePlay() {
+    if (playTimer) {
+      stopPlay();
+    } else {
+      if (stepIndex >= steps.length) init();
+      document.getElementById('btn-play').textContent = '⏸ Pause';
+      playTimer = setInterval(() => {
+        if (stepIndex >= steps.length) { stopPlay(); return; }
+        doStep();
+      }, 700);
+    }
+  }
+
+  document.getElementById('btn-step').addEventListener('click', doStep);
+  document.getElementById('btn-play').addEventListener('click', togglePlay);
+  document.getElementById('btn-reset').addEventListener('click', () => { stopPlay(); init(); });
+  document.getElementById('vis-input').addEventListener('input', () => { stopPlay(); init(); });
+
+  init();
+</script>
+</body>
+</html>

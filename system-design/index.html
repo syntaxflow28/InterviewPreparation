@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>System Design — Interview Prep</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #07071a; --surface: #0f0f2d; --border: rgba(255,255,255,0.07);
+      --text: #e2e8f0; --muted: #64748b;
+      --orange: #fb923c; --cyan: #22d3ee; --green: #34d399; --yellow: #fbbf24; --red: #f87171;
+    }
+    body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; }
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background-image: linear-gradient(rgba(251,146,60,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(251,146,60,0.02) 1px, transparent 1px);
+      background-size: 40px 40px; pointer-events: none;
+    }
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 24px 80px; position: relative; z-index: 1; }
+    nav { padding: 20px 0; border-bottom: 1px solid var(--border); display: flex; gap: 8px; font-size: 0.85rem; color: var(--muted); }
+    nav a { color: var(--muted); text-decoration: none; } nav a:hover { color: var(--orange); }
+    nav span { color: var(--text); font-weight: 500; }
+    .page-header { padding: 60px 0 48px; }
+    .eyebrow { color: var(--orange); font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 16px; }
+    h1 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; color: #fff; margin-bottom: 14px; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 1rem; line-height: 1.7; max-width: 580px; }
+    .section-label { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 48px 0 20px; display: flex; align-items: center; gap: 12px; }
+    .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px;
+      text-decoration: none; color: var(--text);
+      transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .card:hover { transform: translateY(-3px); border-color: rgba(251,146,60,0.3); box-shadow: 0 8px 30px -8px rgba(251,146,60,0.2); }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; }
+    .icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; background: rgba(251,146,60,0.08); border: 1px solid rgba(251,146,60,0.15); }
+    .tag { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 100px; font-family: 'JetBrains Mono', monospace; background: rgba(251,146,60,0.08); color: var(--orange); border: 1px solid rgba(251,146,60,0.2); }
+    .card h3 { font-size: 1rem; font-weight: 700; color: #fff; }
+    .card p { font-size: 0.82rem; color: var(--muted); line-height: 1.55; }
+    .coming-soon { margin-top: auto; font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+
+    /* Concepts pill grid */
+    .pill-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+    .pill {
+      padding: 8px 16px; border-radius: 100px; font-size: 0.82rem; font-weight: 500;
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+      text-decoration: none; transition: all 0.2s;
+    }
+    .pill:hover { border-color: rgba(251,146,60,0.3); color: var(--orange); background: rgba(251,146,60,0.06); }
+  </style>
+</head>
+<body>
+<div class="container">
+  <nav>
+    <a href="../index.html">Home</a>
+    <span>›</span>
+    <span>System Design</span>
+  </nav>
+
+  <div class="page-header">
+    <div class="eyebrow">🌐 System Design</div>
+    <h1>Build Things at Scale</h1>
+    <p class="subtitle">From a single server to millions of users. Understand the tradeoffs that shape every architectural decision — availability vs. consistency, latency vs. throughput, simplicity vs. flexibility.</p>
+  </div>
+
+  <div class="section-label">Foundational Concepts</div>
+  <div class="pill-grid">
+    <a class="pill" href="#">Horizontal vs Vertical Scaling</a>
+    <a class="pill" href="#">Load Balancing</a>
+    <a class="pill" href="#">CAP Theorem</a>
+    <a class="pill" href="#">ACID vs BASE</a>
+    <a class="pill" href="#">Consistent Hashing</a>
+    <a class="pill" href="#">SQL vs NoSQL</a>
+    <a class="pill" href="#">Caching Strategies</a>
+    <a class="pill" href="#">CDN</a>
+    <a class="pill" href="#">Message Queues</a>
+    <a class="pill" href="#">Rate Limiting</a>
+    <a class="pill" href="#">Database Sharding</a>
+    <a class="pill" href="#">Replication</a>
+  </div>
+
+  <div class="section-label">Core Components</div>
+  <div class="grid">
+    <a class="card" href="#">
+      <div class="card-top"><div class="icon">🗄️</div><span class="tag">Storage</span></div>
+      <h3>Databases Deep Dive</h3>
+      <p>Indexes, query planning, replication, sharding. Choosing between relational, document, columnar, and graph stores.</p>
+      <span class="coming-soon">Coming soon</span>
+    </a>
+    <a class="card" href="#">
+      <div class="card-top"><div class="icon">⚡</div><span class="tag">Performance</span></div>
+      <h3>Caching</h3>
+      <p>Cache-aside, write-through, write-behind. Redis vs Memcached. Cache invalidation strategies and TTLs.</p>
+      <span class="coming-soon">Coming soon</span>
+    </a>
+    <a class="card" href="#">
+      <div class="card-top"><div class="icon">📨</div><span class="tag">Async</span></div>
+      <h3>Message Queues &amp; Streams</h3>
+      <p>Kafka, RabbitMQ, SQS. At-least-once vs exactly-once delivery. Consumer groups and partitioning.</p>
+      <span class="coming-soon">Coming soon</span>
+    </a>
+    <a class="card" href="#">
+      <div class="card-top"><div class="icon">🔍</div><span class="tag">Search</span></div>
+      <h3>Search Systems</h3>
+      <p>Inverted indexes, Elasticsearch, full-text search, relevance scoring, autocomplete.</p>
+      <span class="coming-soon">Coming soon</span>
+    </a>
+  </div>
+
+  <div class="section-label">Practice Systems</div>
+  <div class="grid">
+    <a class="card" href="#">
+      <div class="card-top"><div class="icon">🐦</div><span class="tag">Social</span></div>
+      <h3>Design Twitter / X</h3>
+      <p>Feed generation, tweet fanout, timeline, follow graph, trending topics at 100M+ users.</p>
+      <span class="coming-soon">Coming soon</span>
+    </a>
+    <a class="card" href="#">
+      <div class="card-top"><div class="icon">📦</div><span class="tag">Storage</span></div>
+      <h3>Design Dropbox / S3</h3>
+      <p>Chunking, deduplication, metadata service, sync protocol, presigned URLs.</p>
+      <span class="coming-soon">Coming soon</span>
+    </a>
+    <a class="card" href="#">
+      <div class="card-top"><div class="icon">🎬</div><span class="tag">Media</span></div>
+      <h3>Design YouTube</h3>
+      <p>Video upload pipeline, transcoding, CDN delivery, recommendations, view counting.</p>
+      <span class="coming-soon">Coming soon</span>
+    </a>
+    <a class="card" href="#">
+      <div class="card-top"><div class="icon">🔗</div><span class="tag">Utility</span></div>
+      <h3>Design URL Shortener</h3>
+      <p>Hashing strategy, redirect service, analytics, custom aliases, expiry.</p>
+      <span class="coming-soon">Coming soon</span>
+    </a>
+    <a class="card" href="#">
+      <div class="card-top"><div class="icon">💬</div><span class="tag">Messaging</span></div>
+      <h3>Design WhatsApp</h3>
+      <p>End-to-end encryption, message delivery guarantees, presence indicators, group chat.</p>
+      <span class="coming-soon">Coming soon</span>
+    </a>
+    <a class="card" href="#">
+      <div class="card-top"><div class="icon">🚕</div><span class="tag">Geospatial</span></div>
+      <h3>Design Uber</h3>
+      <p>Geospatial indexing, driver matching, surge pricing, trip state machine, ETA prediction.</p>
+      <span class="coming-soon">Coming soon</span>
+    </a>
+  </div>
+</div>
+</body>
+</html>

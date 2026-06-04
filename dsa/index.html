@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSA Patterns — Interview Prep</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #07071a;
+      --surface: #0f0f2d;
+      --surface2: #13133a;
+      --border: rgba(255,255,255,0.07);
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --cyan: #22d3ee;
+      --green: #34d399;
+      --purple: #a78bfa;
+      --yellow: #fbbf24;
+      --red: #f87171;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(34,211,238,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34,211,238,0.025) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+    }
+
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+    /* ── Nav ── */
+    nav {
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    nav a { color: var(--muted); text-decoration: none; transition: color 0.2s; }
+    nav a:hover { color: var(--cyan); }
+    nav span { color: var(--text); font-weight: 500; }
+
+    /* ── Header ── */
+    .page-header { padding: 60px 0 48px; }
+
+    .page-header .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--cyan);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .page-header h1 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #fff;
+      margin-bottom: 14px;
+    }
+
+    .page-header p {
+      font-size: 1rem;
+      color: var(--muted);
+      max-width: 560px;
+      line-height: 1.7;
+    }
+
+    /* ── Pattern grid ── */
+    .section-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 48px 0 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .pattern-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .pattern-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      text-decoration: none;
+      color: var(--text);
+      transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pattern-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(34,211,238,0.3);
+      box-shadow: 0 8px 30px -8px rgba(34,211,238,0.2);
+    }
+
+    .pattern-card .top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+
+    .pattern-card .icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      background: rgba(34,211,238,0.08);
+      border: 1px solid rgba(34,211,238,0.15);
+      flex-shrink: 0;
+    }
+
+    .difficulty {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 100px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .difficulty.easy   { background: rgba(52,211,153,0.1);  color: var(--green);  border: 1px solid rgba(52,211,153,0.2); }
+    .difficulty.medium { background: rgba(251,191,36,0.1);  color: var(--yellow); border: 1px solid rgba(251,191,36,0.2); }
+    .difficulty.hard   { background: rgba(248,113,113,0.1); color: var(--red);    border: 1px solid rgba(248,113,113,0.2); }
+
+    .pattern-card h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.3;
+    }
+
+    .pattern-card p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .problems-count {
+      margin-top: auto;
+      font-size: 11px;
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .problems-count::before {
+      content: '';
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      background: var(--cyan);
+      border-radius: 50%;
+    }
+
+    /* ── Active (has content) ── */
+    .pattern-card.active {
+      border-color: rgba(34,211,238,0.2);
+      background: linear-gradient(135deg, rgba(34,211,238,0.04) 0%, var(--surface) 60%);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav>
+      <a href="../index.html">Home</a>
+      <span>›</span>
+      <span>DSA Patterns</span>
+    </nav>
+
+    <div class="page-header">
+      <div class="eyebrow">⚡ Data Structures &amp; Algorithms</div>
+      <h1>Core Patterns</h1>
+      <p>Every coding problem is an instance of a known pattern. Learn the pattern, solve the problem — then solve every variant.</p>
+    </div>
+
+    <div class="section-title">Array & String Patterns</div>
+    <div class="pattern-grid">
+
+      <a class="pattern-card active" href="patterns/sliding-window/index.html">
+        <div class="top">
+          <div class="icon">🪟</div>
+          <span class="difficulty medium">Medium</span>
+        </div>
+        <h3>Sliding Window</h3>
+        <p>Maintain a dynamic window over a sequence to track a condition. Reduces O(n²) to O(n) for subarray/substring problems.</p>
+        <div class="problems-count">3 problems documented</div>
+      </a>
+
+      <a class="pattern-card" href="#">
+        <div class="top">
+          <div class="icon">👆👆</div>
+          <span class="difficulty easy">Easy</span>
+        </div>
+        <h3>Two Pointers</h3>
+        <p>Use two indices moving toward or away from each other to solve pair-sum, palindrome, and partitioning problems.</p>
+        <div class="problems-count">Coming soon</div>
+      </a>
+
+      <a class="pattern-card" href="#">
+        <div class="top">
+          <div class="icon">🔗</div>
+          <span class="difficulty medium">Medium</span>
+        </div>
+        <h3>Fast &amp; Slow Pointers</h3>
+        <p>Floyd's cycle detection. Useful for linked list cycles, finding the middle node, and palindrome checks.</p>
+        <div class="problems-count">Coming soon</div>
+      </a>
+
+      <a class="pattern-card" href="#">
+        <div class="top">
+          <div class="icon">📐</div>
+          <span class="difficulty medium">Medium</span>
+        </div>
+        <h3>Prefix Sum</h3>
+        <p>Precompute cumulative sums for O(1) range queries. Foundation for many DP and subarray problems.</p>
+        <div class="problems-count">Coming soon</div>
+      </a>
+    </div>
+
+    <div class="section-title">Tree & Graph Patterns</div>
+    <div class="pattern-grid">
+
+      <a class="pattern-card" href="#">
+        <div class="top">
+          <div class="icon">🌊</div>
+          <span class="difficulty medium">Medium</span>
+        </div>
+        <h3>Tree BFS (Level Order)</h3>
+        <p>Process trees level by level using a queue. Essential for shortest path, level-wise aggregations.</p>
+        <div class="problems-count">Coming soon</div>
+      </a>
+
+      <a class="pattern-card" href="#">
+        <div class="top">
+          <div class="icon">🌲</div>
+          <span class="difficulty medium">Medium</span>
+        </div>
+        <h3>Tree DFS</h3>
+        <p>Pre/in/post-order traversals. Backtracking, path sum, and subtree problems live here.</p>
+        <div class="problems-count">Coming soon</div>
+      </a>
+
+      <a class="pattern-card" href="#">
+        <div class="top">
+          <div class="icon">🗺️</div>
+          <span class="difficulty hard">Hard</span>
+        </div>
+        <h3>Graph Traversal (BFS/DFS)</h3>
+        <p>Island counting, shortest paths, bipartite check, connected components — all graph traversal variants.</p>
+        <div class="problems-count">Coming soon</div>
+      </a>
+
+      <a class="pattern-card" href="#">
+        <div class="top">
+          <div class="icon">🔄</div>
+          <span class="difficulty hard">Hard</span>
+        </div>
+        <h3>Topological Sort</h3>
+        <p>Ordering of tasks with dependencies. Used for build systems, course scheduling, and DAG problems.</p>
+        <div class="problems-count">Coming soon</div>
+      </a>
+    </div>
+
+    <div class="section-title">Dynamic Programming</div>
+    <div class="pattern-grid">
+
+      <a class="pattern-card" href="#">
+        <div class="top">
+          <div class="icon">🎒</div>
+          <span class="difficulty hard">Hard</span>
+        </div>
+        <h3>0/1 Knapsack</h3>
+        <p>Choose items to maximize value under a capacity constraint. Subset sum, partition equal subset fall here.</p>
+        <div class="problems-count">Coming soon</div>
+      </a>
+
+      <a class="pattern-card" href="#">
+        <div class="top">
+          <div class="icon">🧬</div>
+          <span class="difficulty hard">Hard</span>
+        </div>
+        <h3>Longest Common Subsequence</h3>
+        <p>2D DP on two sequences. LCS, edit distance, shortest common supersequence all follow this template.</p>
+        <div class="problems-count">Coming soon</div>
+      </a>
+
+      <a class="pattern-card" href="#">
+        <div class="top">
+          <div class="icon">📈</div>
+          <span class="difficulty medium">Medium</span>
+        </div>
+        <h3>Longest Increasing Subsequence</h3>
+        <p>1D DP with O(n log n) patience sorting optimisation. Basis for many sequence-length problems.</p>
+        <div class="problems-count">Coming soon</div>
+      </a>
+    </div>
+
+    <div class="section-title">Other Core Patterns</div>
+    <div class="pattern-grid">
+
+      <a class="pattern-card" href="#">
+        <div class="top">
+          <div class="icon">🔍</div>
+          <span class="difficulty medium">Medium</span>
+        </div>
+        <h3>Binary Search</h3>
+        <p>Search on a monotonic function, not just a sorted array. Useful for min/max feasibility problems.</p>
+        <div class="problems-count">Coming soon</div>
+      </a>
+
+      <a class="pattern-card" href="#">
+        <div class="top">
+          <div class="icon">🏔️</div>
+          <span class="difficulty medium">Medium</span>
+        </div>
+        <h3>Monotonic Stack</h3>
+        <p>Track next/previous greater/smaller elements. Used for histogram areas, span problems.</p>
+        <div class="problems-count">Coming soon</div>
+      </a>
+
+      <a class="pattern-card" href="#">
+        <div class="top">
+          <div class="icon">🎯</div>
+          <span class="difficulty hard">Hard</span>
+        </div>
+        <h3>Top K Elements (Heap)</h3>
+        <p>Maintain a heap of size K for running top-K, median-finding, and merge-K-lists problems.</p>
+        <div class="problems-count">Coming soon</div>
+      </a>
+
+      <a class="pattern-card" href="#">
+        <div class="top">
+          <div class="icon">🌀</div>
+          <span class="difficulty medium">Medium</span>
+        </div>
+        <h3>Backtracking</h3>
+        <p>Explore all solutions by building candidates incrementally and abandoning invalid branches early.</p>
+        <div class="problems-count">Coming soon</div>
+      </a>
+    </div>
+
+  </div>
+</body>
+</html>

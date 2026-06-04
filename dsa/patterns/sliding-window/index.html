@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sliding Window Pattern — DSA</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #07071a; --surface: #0f0f2d; --border: rgba(255,255,255,0.07);
+      --text: #e2e8f0; --muted: #64748b;
+      --cyan: #22d3ee; --green: #34d399; --yellow: #fbbf24; --red: #f87171; --purple: #a78bfa;
+    }
+    body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; }
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background-image: linear-gradient(rgba(34,211,238,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(34,211,238,0.025) 1px, transparent 1px);
+      background-size: 40px 40px; pointer-events: none;
+    }
+    .container { max-width: 960px; margin: 0 auto; padding: 0 24px 80px; position: relative; z-index: 1; }
+    nav { padding: 20px 0; border-bottom: 1px solid var(--border); display: flex; gap: 8px; font-size: 0.85rem; color: var(--muted); }
+    nav a { color: var(--muted); text-decoration: none; } nav a:hover { color: var(--cyan); }
+    nav span { color: var(--text); font-weight: 500; }
+
+    .page-header { padding: 56px 0 40px; }
+    .eyebrow { color: var(--cyan); font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+    h1 { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 800; color: #fff; margin-bottom: 14px; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 1rem; line-height: 1.7; max-width: 580px; }
+
+    .pattern-box {
+      background: linear-gradient(135deg, rgba(34,211,238,0.06) 0%, rgba(15,15,45,0.8) 60%);
+      border: 1px solid rgba(34,211,238,0.2);
+      border-radius: 20px; padding: 32px; margin: 40px 0;
+    }
+    .pattern-box h2 { font-size: 1rem; font-weight: 700; color: var(--cyan); margin-bottom: 16px; text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px; }
+    .pattern-box p { color: #a0aec0; line-height: 1.7; font-size: 0.95rem; }
+    .pattern-box ul { padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+    .pattern-box ul li { display: flex; align-items: flex-start; gap: 10px; color: #a0aec0; font-size: 0.9rem; line-height: 1.5; }
+    .pattern-box ul li::before { content: '→'; color: var(--cyan); flex-shrink: 0; margin-top: 1px; }
+
+    /* Problems list */
+    .problems-list { display: flex; flex-direction: column; gap: 12px; margin-top: 24px; }
+    .problem-link {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px 24px;
+      text-decoration: none; color: var(--text);
+      display: flex; align-items: center; gap: 16px;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+    .problem-link:hover { transform: translateX(4px); border-color: rgba(34,211,238,0.3); box-shadow: -4px 0 20px -8px rgba(34,211,238,0.3); }
+    .problem-num { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--muted); min-width: 40px; }
+    .problem-info { flex: 1; }
+    .problem-info h3 { font-size: 1rem; font-weight: 600; color: #fff; margin-bottom: 4px; }
+    .problem-info p { font-size: 0.82rem; color: var(--muted); }
+    .difficulty { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 100px; font-family: 'JetBrains Mono', monospace; }
+    .difficulty.medium { background: rgba(251,191,36,0.1); color: var(--yellow); border: 1px solid rgba(251,191,36,0.2); }
+    .difficulty.easy   { background: rgba(52,211,153,0.1);  color: var(--green);  border: 1px solid rgba(52,211,153,0.2); }
+    .difficulty.hard   { background: rgba(248,113,113,0.1); color: var(--red);    border: 1px solid rgba(248,113,113,0.2); }
+    .problem-arrow { color: var(--muted); opacity: 0; transition: opacity 0.2s, transform 0.2s; transform: translateX(-4px); }
+    .problem-link:hover .problem-arrow { opacity: 1; transform: translateX(0); }
+
+    .section-label { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 48px 0 20px; display: flex; align-items: center; gap: 12px; }
+    .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  </style>
+</head>
+<body>
+<div class="container">
+  <nav>
+    <a href="../../../index.html">Home</a>
+    <span>›</span>
+    <a href="../../index.html">DSA</a>
+    <span>›</span>
+    <span>Sliding Window</span>
+  </nav>
+
+  <div class="page-header">
+    <div class="eyebrow">🪟 DSA Pattern</div>
+    <h1>Sliding Window</h1>
+    <p class="subtitle">A technique to efficiently process contiguous subarrays or substrings by maintaining a window and sliding it across the input — turning O(n²) brute force into O(n).</p>
+  </div>
+
+  <div class="pattern-box">
+    <h2>When to use this pattern</h2>
+    <p>If a problem asks about a <strong style="color:#fff">contiguous subarray, substring, or subsequence</strong> and involves finding a max/min/target under some constraint, Sliding Window almost certainly applies.</p>
+    <ul>
+      <li>Find max/min sum subarray of size K</li>
+      <li>Longest substring with at most K distinct characters</li>
+      <li>Minimum window substring containing all characters</li>
+      <li>Permutation / anagram existence in a string</li>
+      <li>Count subarrays satisfying a condition</li>
+    </ul>
+  </div>
+
+  <div class="section-label">Problems</div>
+
+  <div class="problems-list">
+    <a class="problem-link" href="longest-substring-no-repeat.html">
+      <span class="problem-num">#3</span>
+      <div class="problem-info">
+        <h3>Longest Substring Without Repeating Characters</h3>
+        <p>Variable-size window — expand right, shrink left when a duplicate enters the window</p>
+      </div>
+      <span class="difficulty medium">Medium</span>
+      <span class="problem-arrow">→</span>
+    </a>
+
+    <a class="problem-link" href="#">
+      <span class="problem-num">#76</span>
+      <div class="problem-info">
+        <h3>Minimum Window Substring</h3>
+        <p>Find the smallest window in S that contains all characters of T</p>
+      </div>
+      <span class="difficulty hard">Hard</span>
+      <span class="problem-arrow">→</span>
+    </a>
+
+    <a class="problem-link" href="#">
+      <span class="problem-num">#643</span>
+      <div class="problem-info">
+        <h3>Maximum Average Subarray I</h3>
+        <p>Fixed-size window of length K — find the subarray with maximum average</p>
+      </div>
+      <span class="difficulty easy">Easy</span>
+      <span class="problem-arrow">→</span>
+    </a>
+  </div>
+
+</div>
+</body>
+</html>
